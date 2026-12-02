@@ -2,11 +2,13 @@
    Los encuentros dependen del avance horizontal, NUNCA de un temporizador. */
 (() => {
   'use strict';
-  const anchoMundo=2680;
+  const anchoMundo=4260;
   const anchoVista=900;
   const encuentros=Object.freeze([
     {id:'robatori',x:640,barrera:1040,enemigos:[[990,348],[1090,405]]},
-    {id:'fugida',x:1580,barrera:2010,enemigos:[[1730,334],[1810,410],[1890,369]]}
+    {id:'fugida',x:1580,barrera:2010,enemigos:[[1730,334],[1810,410],[1890,369]]},
+    {id:'rotonda',barrera:3660,enemigos:[[3450,338],[3578,408]]},
+    {id:'rereguarda',barrera:3660,enemigos:[]}
   ]);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function crear(cfg=window.CONFIG){
@@ -38,9 +40,24 @@
   function avanzar(m,jugador,delta,config){
     if(m.fase==='combate'){
       if(m.enemigos.length && m.enemigos.every(e=>e.hp<=0)){
+        // Tras el dúo, iniciar la emboscada al alcanzar la isleta incluso si se luchó en retirada.
+        m.fase=encuentros[m.indice].id==='rotonda' ? 'entrada-trasera' : 'tira-li';
         m.indice++;
         m.completados++;
-        m.fase='tira-li';
+      }
+    }else if(m.fase==='entrada-trasera'){
+      if(jugador.x>=3300){
+        const grupo=m.grupos[m.indice];
+        for(const [distancia,y] of [[80,310],[212,372],[344,434]]){
+          const e=Pesol.crear(config.pesol);
+          e.x=Math.min(m.camara,jugador.x)-distancia;
+          e.y=y;
+          e.facing=1;
+          grupo.push(e);
+        }
+        m.enemigos=grupo;
+        m.turno=0;
+        m.fase='combate';
       }
     }else if(m.fase==='tira-li'){
       if(jugador.x>=encuentros[m.indice-1].barrera+65)m.fase='avance';

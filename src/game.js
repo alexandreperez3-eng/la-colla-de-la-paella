@@ -277,7 +277,7 @@
   function actualizarObjetivo(){
     const m=game.mission;
     let msg='Persegueix els lladres';
-    if(m.fase==='combate')msg='Combat '+(m.indice+1)+'/2 · Pèsols!';
+    if(m.fase==='combate')msg='Combat '+(m.indice+1)+'/'+Mision.encuentros.length+' · Pèsols!';
     if(m.fase==='tira-li')msg='TIRA-LI! →';
     if(m.fase==='final')msg='Cap a Sales · Tram completat';
     objective.textContent=msg;
@@ -827,7 +827,7 @@
     if(!game.defeated && !game.collected){
       const m=game.mission;
       ctx.textAlign='right';ctx.font='bold 20px system-ui';
-      const aviso=m.fase==='combate'?'COMBAT '+(m.indice+1)+'/2':
+      const aviso=m.fase==='combate'?'COMBAT '+(m.indice+1)+'/'+Mision.encuentros.length:
         m.fase==='tira-li'?'CAMÍ LLIURE':'MESTRE SERRANO';
       const ancho=ctx.measureText(aviso).width+28;
       rect(882-ancho,50,ancho,33,'#143b36ed');

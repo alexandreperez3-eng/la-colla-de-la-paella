@@ -173,7 +173,7 @@ for (let i = 1; i < piezas.length; i++) {
   assert(piezas[i][0] - (x + pieza.ancho) >= 12,
     `espai entre ${pieza.tipo} x=${x} i ${piezas[i][1].tipo} x=${piezas[i][0]}`);
 }
-assert.equal(imagenes.length, 7, 'las siete láminas se cargan una sola vez');
+assert.equal(imagenes.length, 8, 'las ocho láminas se cargan una sola vez');
 assert(!imagenes.some(i => i.nombre === 'paviment.png'),
   'la calle asfaltada anterior deja de utilizarse');
 const suelo = fs.readFileSync('assets/escenarios/mestre-serrano/passeig.svg', 'utf8');

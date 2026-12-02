@@ -8,7 +8,7 @@ test('el teclado mueve al Llaurador, activa el encuentro y permite reiniciar', a
 
   await page.keyboard.down('ArrowRight');
   try {
-    await expect(objetivo).toHaveText('Combat 1/2 · Pèsols!');
+    await expect(objetivo).toHaveText('Combat 1/4 · Pèsols!');
     await expect.poll(() => posicionX(page)).toBeGreaterThan(340);
   } finally {
     await page.keyboard.up('ArrowRight');

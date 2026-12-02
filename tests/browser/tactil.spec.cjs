@@ -25,7 +25,7 @@ test('los toques activan un golpe y el Remolí, con controles accesibles y reini
 
   await page.keyboard.down('ArrowRight');
   try {
-    await expect(page.locator('#objective')).toHaveText('Combat 1/2 · Pèsols!');
+    await expect(page.locator('#objective')).toHaveText('Combat 1/4 · Pèsols!');
   } finally {
     await page.keyboard.up('ArrowRight');
   }

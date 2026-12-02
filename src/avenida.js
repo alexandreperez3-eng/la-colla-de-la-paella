@@ -12,6 +12,7 @@
     balcons: ['facanes', 0, 0, 510, 220],
     passeig: [artPasseig, 0, 0, 600, 231],
     locals: [artLocals, 0, 0, 1020, 250],
+    rotonda: ['rotonda.svg', 0, 0, 1280, 231],
     banc: ['banc.svg', 0, 0, 176, 90],
     arbre: [artArbre, 0, 0, 200, 400],
     parada: ['decorats', 148, 0, 191, 163],
@@ -155,11 +156,11 @@
 
   window.Avenida = Escenario.crear({
     ruta: 'assets/escenarios/mestre-serrano/',
-    laminas: ['horitzo', 'facanes', 'decorats', artPasseig, artLocals, artArbre, 'banc.svg'],
+    laminas: ['horitzo', 'facanes', 'decorats', artPasseig, artLocals, artArbre, 'banc.svg', 'rotonda.svg'],
     aceraY: 249,
     recortes,
     capas: [
-      {factor: 0.11, piezas: [{tipo: 'cel', x: 0, y: -8}]},
+      {factor: 0.11, piezas: [{tipo: 'cel', x: 0, y: -8, repetir: true}]},
       {factor: 0.76, piezas: [
         casa('cases', -265),
         darreraCasa,
@@ -186,7 +187,9 @@
         arbre(2224, 273, 365),
         {tipo: 'banc', x: 2310, y: 228, ancho: 133, alto: 68},
         {tipo: 'fanal', x: 2470, y: 112},
-        {tipo: 'sales', x: 2521, y: 181}
+        {tipo: 'rotonda', x: 2750, y: 249},
+        arbre(3360, 279, 325),
+        {tipo: 'sales', x: 4010, y: 181}
       ]}
     ]
   });
