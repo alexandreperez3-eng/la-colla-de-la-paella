@@ -4,7 +4,7 @@ for(const f of ['src/config.js','src/pesol.js','src/mission.js'])
   vm.runInNewContext(fs.readFileSync(f,'utf8'),sandbox);
 const M=sandbox.Mision,cfg=sandbox.CONFIG;
 let m=M.crear(),p={x:120,y:365};
-assert.equal(M.visibles(m).length,5,'los cinco Pèsols ya existen en el mundo');
+assert.equal(M.visibles(m).length,7,'los siete Pèsols ya existen en el mundo');
 const grupoInicial=m.grupos[0],segundoGrupo=m.grupos[1];
 const posicionesIniciales=M.visibles(m).map(e=>[e.x,e.y]);
 for(let i=0;i<900;i++)M.avanzar(m,p,.016,cfg);
@@ -58,8 +58,22 @@ assert(Math.hypot(a.x-b.x,a.y-b.y)>0,'enemigos separados');
 for(const e of m.enemigos)sandbox.Pesol.recibirGolpe(e,9,1,0,cfg.limites,cfg.pesol);
 M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'tira-li');
 p.x=2076;M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'avance');
-p.x=2520;M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'final');
-assert.equal(m.completados,2);
+p.x=2520;M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'avance');
+for(p.x=2520;m.fase==='avance' && p.x<3450;p.x+=4)M.avanzar(m,p,.016,cfg);
+assert.equal(m.enemigos.length,2);
+assert(m.enemigos.every(e=>e.x>p.x));
+for(const e of m.enemigos)e.hp=0;
+M.avanzar(m,p,.016,cfg);
+p.x=3300;M.avanzar(m,p,.016,cfg);
+assert.equal(m.enemigos.length,3);
+assert(m.enemigos.every(e=>e.x+64<m.camara && e.facing===1));
+assert.equal(new Set(m.enemigos.map(e=>e.y)).size,3);
+for(const e of m.enemigos)e.hp=0;
+M.avanzar(m,p,.016,cfg);
+p.x=M.anchoMundo-160;
+M.avanzar(m,p,.016,cfg);M.avanzar(m,p,.016,cfg);
+assert.equal(m.fase,'final');
+assert.equal(m.completados,4);
 assert.equal(M.crear().completados,0,'reinicio de los encuentros');
 assert(m.camara>0 && m.camara<=M.anchoMundo-900,'cámara en límites');
 
@@ -118,7 +132,11 @@ assert.equal(actual.enemigos.length,3);
 for(const e of actual.enemigos)mundo.Pesol.recibirGolpe(e,9,1,0,mundo.CONFIG.limites,mundo.CONFIG.pesol);
 pasos(1);assert.equal(actual.fase,'tira-li');
 let finIntentos=0;
-while(actual.fase!=='final' && finIntentos++<500)pasos(1);
+while(actual.fase!=='final' && finIntentos++<1300){
+  pasos(1);
+  if(actual.fase==='combate')for(const e of actual.enemigos)
+    mundo.Pesol.recibirGolpe(e,9,1,0,mundo.CONFIG.limites,mundo.CONFIG.pesol);
+}
 assert.equal(actual.fase,'final','el recorrido termina al llegar a Sales');
 assert.match(boton('#objective').textContent,/completat/);
 assert(html.includes('src/avenida.js') && html.indexOf('src/avenida.js')<html.indexOf('src/game.js'));

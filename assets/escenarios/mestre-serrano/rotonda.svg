@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="231" viewBox="0 0 1280 231">
+  <defs>
+    <pattern id="asfalt" width="31" height="17" patternUnits="userSpaceOnUse">
+      <rect width="31" height="17" fill="#807b79"/>
+      <path d="M3 4h2m13 8h3" stroke="#928985"/>
+    </pattern>
+    <pattern id="herba" width="18" height="11" patternUnits="userSpaceOnUse">
+      <rect width="18" height="11" fill="#758851"/>
+      <path d="m3 8 2-3 2 2m5-5 2-1" fill="none" stroke="#a3ab6a"/>
+    </pattern>
+  </defs>
+  <ellipse cx="640" cy="68" rx="637" ry="152" fill="#655e57"/>
+  <ellipse cx="640" cy="63" rx="637" ry="152" fill="#c9b49a"/>
+  <ellipse cx="640" cy="61" rx="626" ry="145" fill="url(#asfalt)"/>
+  <ellipse cx="640" cy="37" rx="516" ry="102" fill="none" stroke="#e2d6b9" stroke-width="3" stroke-dasharray="29 24"/>
+  <ellipse cx="640" cy="0" rx="338" ry="43" fill="#625c51"/>
+  <ellipse cx="640" cy="-5" rx="338" ry="43" fill="#e0c7a4"/>
+  <ellipse cx="640" cy="-7" rx="327" ry="38" fill="url(#herba)"/>
+</svg>
