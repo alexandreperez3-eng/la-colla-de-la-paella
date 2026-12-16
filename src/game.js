@@ -274,10 +274,27 @@
       : 'Golpe al aire';
   }
 
+  function recibirImpacto(origen){
+    const p=game.player;
+    if(p.hurtCooldown>0 || game.defeated)return;
+    p.hp=Math.max(0,p.hp-1);
+    p.hurtCooldown=0.85;
+    game.shakeTime=Math.max(game.shakeTime,0.10);
+    status.textContent=origen+' Al llaurador le quedan '+p.hp+' PV.';
+    if(p.hp===0){
+      game.defeated=true;
+      game.mission.granos.length=0;
+      objective.textContent='💔 Los Pèsols han vencido';
+      status.textContent='¡El llaurador ha caído! Pulsa Volver a empezar.';
+    }
+  }
+
   function actualizarObjetivo(){
     const m=game.mission;
     let msg='Persegueix els lladres';
     if(m.fase==='combate')msg='Combat '+(m.indice+1)+'/'+Mision.encuentros.length+' · Pèsols!';
+    if(m.fase==='combate' && m.enemigos.some(e=>e.groc && e.hp>0))
+      msg='Esquiva l’arròs amb ↑ ↓';
     if(m.fase==='tira-li')msg='TIRA-LI! →';
     if(m.fase==='final')msg='Cap a Sales · Tram completat';
     objective.textContent=msg;
@@ -354,22 +371,15 @@
     // IA independiente: el pèsol decide perseguir, avisar, embestir o recuperarse.
     if(!game.collected && !game.defeated){
       m.turno=Math.max(0,m.turno-hold.accion);
+      if(Mision.moverGranos(m,p,hold.accion,config.pesol.groc))recibirImpacto('Arròs!');
       for(const e of m.enemigos){
-        const anterior=e.state;
-        const respuesta=Pesol.avanzar(e,p,hold.accion,config.pesol,config.limites,m.turno<=0);
-        if(anterior!==e.state && e.state===Pesol.ESTADOS.PRE_ATTACK)m.turno=0.78;
-        if(respuesta.golpeJugador && p.hurtCooldown<=0){
-          p.hp=Math.max(0,p.hp-1);
-          p.hurtCooldown=0.85;
-          game.shakeTime=Math.max(game.shakeTime,0.10);
-          status.textContent='¡Cabotada! Al llaurador le quedan '+p.hp+' PV.';
-          if(p.hp===0){
-            game.defeated=true;
-            objective.textContent='💔 Los Pèsols han vencido';
-            status.textContent='¡El llaurador ha caído! Pulsa Volver a empezar.';
-          }
-        }
         if(game.defeated)break;
+        const anterior=e.state;
+        const respuesta=Pesol.avanzar(e,p,hold.accion,config.pesol,config.limites,
+          m.turno<=0,!e.groc || Mision.puedeDisparar(m,e));
+        if(anterior!==e.state && e.state===Pesol.ESTADOS.PRE_ATTACK)m.turno=e.groc?1.12:0.78;
+        if(respuesta.grano)m.granos.push(respuesta.grano);
+        if(respuesta.golpeJugador)recibirImpacto('¡Cabotada!');
       }
       Mision.separar(m.enemigos,hold.accion,config);
     }else{
@@ -442,8 +452,71 @@
     ctx.fillText(texto, x, y);
     ctx.restore();
   }
+  // Una sola copia en memoria. Solo se cambia la gama verde del atlas 04C.
+  let atlasGroc;
+  function pesolGroc(){
+    if(atlasGroc)return atlasGroc;
+    const c=document.createElement('canvas');
+    c.width=pesolImage.naturalWidth;
+    c.height=pesolImage.naturalHeight;
+    const lapiz=c.getContext('2d');
+    lapiz.drawImage(pesolImage,0,0);
+    try{
+      const pixels=lapiz.getImageData(0,0,c.width,c.height);
+      const d=pixels.data;
+      for(let i=0;i<d.length;i+=4){
+        const verde=d[i+1];
+        if(verde>d[i] && verde>d[i+2]+12){
+          d[i]=verde*1.35;
+          d[i+1]=verde*1.04;
+          d[i+2]*=.48;
+        }
+      }
+      lapiz.putImageData(pixels,0,0);
+    }catch(error){
+      // Algunos navegadores aíslan la lectura de píxeles al abrir index.html en local.
+      if(error.name!=='SecurityError')throw error;
+      lapiz.globalCompositeOperation='source-atop';
+      lapiz.fillStyle='#ffb50099';
+      lapiz.fillRect(0,0,c.width,c.height);
+    }
+    atlasGroc=c;
+    return c;
+  }
+
+  function dibujarBoca(e){
+    const g=config.pesol.groc;
+    const carga=e.state===Pesol.ESTADOS.PRE_ATTACK;
+    const radio=carga?3+Math.round(5*e.stateTime/g.preparacion):4;
+    const x=g.bocaX,y=-g.bocaY;
+    ellipse(x-10,y,radio+1,radio+1,'#975222');
+    ellipse(x-10,y-1,radio,radio,'#ffcb21');
+    rect(x-13,y-4,4,2,'#fff78c');
+    ellipse(x-5,y,8,7,'#43251a');
+    ellipse(x-4,y,6,5,'#ee782c');
+    ellipse(x-3,y,4,4,'#291622');
+    if(carga)ellipse(x-2,y-1,3,2,'#fff9cf');
+  }
+
+  function dibujarGrano(grano){
+    const x=Math.round(grano.x),y=Math.round(grano.y);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(grano.sentido,1);
+    ellipse(0,0,10,3,'#39223666');
+    ctx.translate(0,-config.pesol.groc.bocaY);
+    rect(-33,-2,25,3,'#ffb133b0');
+    rect(-25,3,12,2,'#fff2bc');
+    rect(-19,-5,9,2,'#fff2bc');
+    ellipse(0,0,11,6,'#49242a');
+    ellipse(0,0,9,4,'#ffc252');
+    ellipse(1,-1,8,3,'#fffee0');
+    ctx.restore();
+  }
+
   function drawEnemy(e){
     const {x,y}=e;
+    if(x+64<game.mission.camara || x-64>game.mission.camara+config.anchura)return;
     if(e.state===Pesol.ESTADOS.KO && e.stateTime>2.3)return;
     const muerto=e.state===Pesol.ESTADOS.KO;
     ellipse(x,y,27,7,'#59472f66');
@@ -454,26 +527,31 @@
     if(pesolReady()){
       const {fila,frame}=Pesol.pose(e);
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(pesolImage,frame*PESOL_SPRITE.ancho,fila*PESOL_SPRITE.alto,
+      ctx.drawImage(e.groc?pesolGroc():pesolImage,frame*PESOL_SPRITE.ancho,fila*PESOL_SPRITE.alto,
         PESOL_SPRITE.ancho,PESOL_SPRITE.alto,
         -64,-108,PESOL_SPRITE.ancho,PESOL_SPRITE.alto);
     }else{
       // Fallback visible si el PNG no llega a cargar.
-      ellipse(0,-37,29,30,e.flash>0?'#dce669':'#86c426');
+      ellipse(0,-37,29,30,e.flash>0?'#dce669':e.groc?'#ffc511':'#86c426');
       ellipse(-11,-39,5,7,'#172c0f');ellipse(11,-39,5,7,'#172c0f');
       rect(-19,-10,12,11,'#824a1f');rect(7,-10,12,11,'#824a1f');
     }
+    if(e.groc && (e.state===Pesol.ESTADOS.PRE_ATTACK || e.state===Pesol.ESTADOS.ATTACK))
+      dibujarBoca(e);
     ctx.restore();
     if(muerto)return;
     if(e.state===Pesol.ESTADOS.PRE_ATTACK){
       ctx.textAlign='center';ctx.font='bold 25px system-ui';
       ctx.fillStyle=Math.floor(game.elapsed*9)%2?'#fff4a9':'#db4d30';
-      ctx.fillText('!',x,y-100);
+      if(e.groc){
+        ctx.fillStyle='#fff3a7';
+        rotulo('ARRÒS!',x,y-112,'#8e3020');
+      }else ctx.fillText('!',x,y-100);
     }
     rect(x-28,y-84,56,6,'#4b342a');
-    rect(x-28,y-84,56*e.hp/config.pesol.vida,6,'#9bd948');
+    rect(x-28,y-84,56*e.hp/config.pesol.vida,6,e.groc?'#ffcd24':'#9bd948');
     ctx.textAlign='center';ctx.font='bold 12px system-ui';
-    ctx.fillStyle='#402c23';rotulo('PÈSOL CABUT',x,y-92,'#f1deb2');
+    ctx.fillStyle='#402c23';rotulo(e.groc?'PÈSOL GROC':'PÈSOL CABUT',x,y-92,'#f1deb2');
   }
 
     // Dibujo provisional: una corbella por mano (mango + hoja curva).
@@ -815,6 +893,7 @@
       if(actor===game.player)drawHero();
       else drawEnemy(actor);
     }
+    for(const grano of game.mission.granos)dibujarGrano(grano);
     drawImpactBurst();
     if(debugHitboxes.checked)drawHitboxes();
     ctx.restore();

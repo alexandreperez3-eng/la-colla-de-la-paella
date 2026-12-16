@@ -5,11 +5,21 @@ La paella iba a prepararse al final de la Avinguda Mestre Serrano en Sueca. Los 
 
 **Alcance de este prototipo:** un recorrido horizontal de 4.260 px con decorado ilustrado, cámara que acompaña al jugador, dos encuentros en la avenida y una emboscada en la rotonda y aviso **«TIRA-LI! →»** cuando se despeja el camino. No hay oleadas automáticas por temporizador. Los 2 y 3 Pèsols que se encuentran respectivamente comparten la IA y el atlas aprobado 04C. Sus corbelladas y el Remolí pueden alcanzar a varios objetivos, cada uno una sola vez por impacto.
 
-**Reglas:** los dos encuentros de la avenida se activan cuando el primer Pèsol de cada grupo entra en el borde derecho de la pantalla, gracias al avance horizontal del jugador (nunca por temporizador ni por proximidad muy corta). La IA lo persigue desde ese mismo momento. El avance queda bloqueado temporalmente en X=1040 y X=2010 hasta derrotar a todos. La cámara sigue horizontalmente al Llaurador durante los dos encuentros. Se permite retroceder, pero los encuentros completados no reaparecen. Tras GO! y El Terrat, la calzada rodea una isleta arbolada. Dos Pèsols entran por delante. Al vencerlos y alcanzar la isleta, tres más llegan caminando desde fuera del borde izquierdo, por carriles separados. La salida se abre al derrotarlos. El progreso termina en una pantalla de transición «Cap a l’Església de Sales». El saco de arroz todavía **no** se recupera: eso corresponde al final del acto en La Via.
+**Reglas:** los dos encuentros de la avenida se activan cuando el primer Pèsol de cada grupo entra en el borde derecho de la pantalla, gracias al avance horizontal del jugador (nunca por temporizador ni por proximidad muy corta). La IA lo persigue desde ese mismo momento. El avance queda bloqueado temporalmente en X=1040 y X=2010 hasta derrotar a todos. La cámara sigue horizontalmente al Llaurador durante los dos encuentros. Se permite retroceder, pero los encuentros completados no reaparecen. Tras GO! y El Terrat, dos Pèsols Cabuts y un Pèsol Groc cortan el paso. Tras vencerlos y alcanzar X=3300, tres verdes entran por la izquierda en carriles separados y un segundo amarillo entra por la derecha. La barrera de X=3660 se abre cuando caen los cuatro. El progreso termina en una pantalla de transición «Cap a l’Església de Sales». El saco de arroz todavía **no** se recupera: eso corresponde al final del acto en La Via.
 
 **Controles:** cruceta táctil en iPad, combo ×4 y Remolí; flechas/WASD, J/espacio y K en escritorio. El menú de ajustes permanece disponible.
 
-La versión 1.1d integra el primer escenario ilustrado. La prueba artística en el iPad del propietario queda pendiente.
+### 1.1m · La rotonda dels Jutjats
+
+La [referencia local del cruce](https://riberabaixa.blogspot.com/2009/09/?m=0) sitúa la placeta del Convent en la confluencia de Mestre Serrano y la ronda d’Espanya. Para reconocer el lugar desde la cámara lateral sirven la [sede judicial de la plaza](https://www.elperiodic.com/sueca/generalitat-invierte-millon-euros-para-acondicionar-nueva-sede-juzgados-sueca_764102), la [entrada con ventanales estrechos, banderas y escalones](https://www.levante-emv.com/ribera/2024/07/31/dispersion-carencias-sedes-agravan-colapso-106338798.html) y la [iglesia de Sales](https://suecaturisme.org/museus/museu-de-nostra-senyora-de-sales/). La [vista de la iglesia y su entorno](https://callejeandocallejeando.blogspot.com/2016/11/callejeando-por-sueca-valencia.html) orienta el color de la cúpula y la vegetación.
+
+La ilustración original generada para el juego reúne las fachadas en un plano con el mismo desplazamiento que los locales. El rótulo se abrevia a «JUTJATS». La isleta, las flores, los pasos de peatones y las distancias son decisiones artísticas. No se ha podido confirmar la geometría actual de la rotonda. El jardín termina a la altura del primer carril y la calzada conserva la anchura jugable. Sales asoma por la derecha antes de la transición a la 1.2.
+
+El **Pèsol Groc** reutiliza la animación 04C con una paleta amarilla en memoria. Al alinearse, infla los mofletes y avisa «ARRÒS!» durante 0,74 s. Un golpe durante ese aviso lo interrumpe. Una vez en vuelo, el grano recorre su carril en línea recta. Moverse arriba o abajo permite esquivarlo. Un impacto resta un corazón y comparte con las cabotadas la protección de 0,85 s. El tirador necesita estar a la vista y al alcance desde la barrera para empezar a cargar.
+
+| Primer aviso al salir de GO! | Segundo tirador junto a los juzgados |
+| --- | --- |
+| ![El Pèsol Groc prepara el disparo](mestre-serrano/avis-arros.webp) | ![Grano en vuelo en la rotonda](mestre-serrano/placa-convent.webp) |
 
 ### Recorrido acordado para el acto completo
 1. Avinguda Mestre Serrano y rotonda

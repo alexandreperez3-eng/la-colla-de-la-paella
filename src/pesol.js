@@ -12,8 +12,8 @@
     if(e.state===estado)return;
     e.state=estado;e.stateTime=0;e.animationTime=0;e.impactDone=false;
   }
-  function crear(cfg){
-    return {x:cfg.x,y:cfg.y,facing:-1,hp:cfg.vida,
+  function crear(cfg,groc=false){
+    return {x:cfg.x,y:cfg.y,facing:-1,hp:cfg.vida,groc,
       state:ESTADOS.IDLE,stateTime:0,animationTime:0,impactDone:false,flash:0};
   }
   function recibirGolpe(e,dano,direccion,retroceso,limites,cfg){
@@ -25,7 +25,33 @@
     cambiar(e,e.hp===0?ESTADOS.KO:ESTADOS.HURT);
     return true;
   }
-  function avanzar(e,p,delta,cfg,limites,puedeAtacar=true){
+  // El tirador fija el carril al inflar los mofletes. El grano no sigue al héroe.
+  function avanzarGroc(e,dx,dy,delta,cfg,limites,puedeAtacar,visible,resultado){
+    const g=cfg.groc;
+    if(e.state===ESTADOS.CHASE){
+      if(Math.abs(dx)>3)e.facing=Math.sign(dx);
+      const acercarse=!visible || Math.abs(dx)>g.distancia;
+      const alinear=Math.abs(dy)>g.margenY*.65;
+      if(!acercarse && !alinear && puedeAtacar){
+        cambiar(e,ESTADOS.PRE_ATTACK);
+        return;
+      }
+      const paso=cfg.velocidad*delta*(acercarse && alinear ? Math.SQRT1_2 : 1);
+      // Al entrar por la derecha puede estar aún fuera del mundo jugable.
+      if(acercarse)e.x+=Math.sign(dx)*Math.min(paso,Math.abs(dx));
+      if(alinear)e.y=clamp(e.y+Math.sign(dy)*paso*.68,limites.arriba,limites.abajo);
+    }else if(e.state===ESTADOS.PRE_ATTACK){
+      if(!visible){cambiar(e,ESTADOS.CHASE);return;}
+      if(e.stateTime>=g.preparacion){
+        cambiar(e,ESTADOS.ATTACK);
+        resultado.grano={x:e.x+g.bocaX*e.facing,y:e.y,sentido:e.facing,restante:g.alcance};
+      }
+    }else if(e.state===ESTADOS.ATTACK){
+      if(e.stateTime>=.24)cambiar(e,ESTADOS.RECOVER);
+    }else if(e.stateTime>=g.recuperacion)cambiar(e,ESTADOS.CHASE);
+  }
+
+  function avanzar(e,p,delta,cfg,limites,puedeAtacar=true,visible=true){
     const resultado={golpeJugador:false};
     if(delta<=0)return resultado;
     e.flash=Math.max(0,e.flash-delta);
@@ -34,6 +60,10 @@
     if(e.state===ESTADOS.KO)return resultado;
     const dx=p.x-e.x,dy=p.y-e.y;
     const distancia=Math.hypot(dx,dy);
+    if(e.groc && e.state!==ESTADOS.IDLE && e.state!==ESTADOS.HURT){
+      avanzarGroc(e,dx,dy,delta,cfg,limites,puedeAtacar,visible,resultado);
+      return resultado;
+    }
     switch(e.state){
       case ESTADOS.IDLE:
         if(distancia<=cfg.deteccion)cambiar(e,ESTADOS.CHASE);
@@ -87,6 +117,9 @@
   }
   function pose(e){
     const state=e.state;
+    // Para soplar se conserva la boca en su eje, sin la carrera de la cabotada.
+    if(e.groc && (state===ESTADOS.PRE_ATTACK || state===ESTADOS.ATTACK))
+      return {fila:0,frame:0};
     const fila=FILAS[state];
     const fps=state===ESTADOS.CHASE?11:state===ESTADOS.ATTACK?12:
       state===ESTADOS.KO?5:state===ESTADOS.HURT?8:4;

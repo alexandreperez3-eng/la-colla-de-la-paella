@@ -14,7 +14,9 @@ window.CONFIG = {
   pesol: {x: 535, y: 365, vida: 2, semiancho: 27, semiprofundidad: 13,
     velocidad: 148, deteccion: 950, distanciaAtaque: 63, carrilAtaque: 38,
     preparacion: 0.34, duracionAtaque: 0.38, instanteImpacto: 0.19,
-    embestida: 178, alcance: 67, recuperacion: 0.52, aturdimiento: 0.32},
+    embestida: 178, alcance: 67, recuperacion: 0.52, aturdimiento: 0.32,
+    groc: {distancia: 360, margenY: 19, preparacion: 0.74, recuperacion: 1.55,
+      velocidadGrano: 370, alcance: 530, radioX: 24, bocaX: 17, bocaY: 31}},
   ataque: {
     // Cuatro pulsaciones: izquierda, derecha, patada, remate descendente.
     movimientos: [
