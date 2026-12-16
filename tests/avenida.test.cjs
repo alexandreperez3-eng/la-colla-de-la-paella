@@ -4,7 +4,7 @@ for(const f of ['src/config.js','src/pesol.js','src/mission.js'])
   vm.runInNewContext(fs.readFileSync(f,'utf8'),sandbox);
 const M=sandbox.Mision,cfg=sandbox.CONFIG;
 let m=M.crear(),p={x:120,y:365};
-assert.equal(M.visibles(m).length,7,'los siete Pèsols ya existen en el mundo');
+assert.equal(M.visibles(m).length,8,'los ocho Pèsols ya existen en el mundo');
 const grupoInicial=m.grupos[0],segundoGrupo=m.grupos[1];
 const posicionesIniciales=M.visibles(m).map(e=>[e.x,e.y]);
 for(let i=0;i<900;i++)M.avanzar(m,p,.016,cfg);
@@ -60,14 +60,27 @@ M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'tira-li');
 p.x=2076;M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'avance');
 p.x=2520;M.avanzar(m,p,.016,cfg);assert.equal(m.fase,'avance');
 for(p.x=2520;m.fase==='avance' && p.x<3450;p.x+=4)M.avanzar(m,p,.016,cfg);
-assert.equal(m.enemigos.length,2);
+assert.equal(m.enemigos.length,3);
+assert.equal(m.enemigos.filter(e=>e.groc).length,1);
 assert(m.enemigos.every(e=>e.x>p.x));
+for(const e of m.enemigos)if(!e.groc)e.hp=0;
+M.avanzar(m,p,.016,cfg);
+assert.equal(m.fase,'combate','el tirador también bloquea el paso');
+m.granos.push({x:p.x,y:p.y});
 for(const e of m.enemigos)e.hp=0;
 M.avanzar(m,p,.016,cfg);
+assert.equal(m.granos.length,0,'no queda arroz al despejar un encuentro');
 p.x=3300;M.avanzar(m,p,.016,cfg);
-assert.equal(m.enemigos.length,3);
-assert(m.enemigos.every(e=>e.x+64<m.camara && e.facing===1));
-assert.equal(new Set(m.enemigos.map(e=>e.y)).size,3);
+assert.equal(m.enemigos.length,4);
+const verdes=m.enemigos.filter(e=>!e.groc);
+assert.equal(verdes.length,3);
+assert(verdes.every(e=>e.x+64<m.camara && e.facing===1));
+assert.equal(new Set(verdes.map(e=>e.y)).size,3);
+const groc=m.enemigos.find(e=>e.groc);
+assert(groc.x-64>m.camara+900 && groc.facing===-1);
+assert(!M.puedeDisparar(m,groc));
+groc.x=M.limiteX(m)+140;
+assert(!M.puedeDisparar(m,groc),'no puede quedarse detrás de la barrera disparando');
 for(const e of m.enemigos)e.hp=0;
 M.avanzar(m,p,.016,cfg);
 p.x=M.anchoMundo-160;
@@ -76,6 +89,22 @@ assert.equal(m.fase,'final');
 assert.equal(m.completados,4);
 assert.equal(M.crear().completados,0,'reinicio de los encuentros');
 assert(m.camara>0 && m.camara<=M.anchoMundo-900,'cámara en límites');
+
+// Colisión por carril, a ambos lados y con un único impacto por grano.
+for(const sentido of [-1,1]){
+  const m=M.crear(),p={x:390,y:364},g=cfg.pesol.groc;
+  const arroz=()=>({x:390-100*sentido,y:364,sentido,restante:g.alcance});
+  m.granos.push(arroz());
+  assert(!M.moverGranos(m,p,0,g));
+  assert.equal(m.granos[0].x,390-100*sentido);
+  assert(M.moverGranos(m,p,.5,g));
+  assert(!M.moverGranos(m,p,.5,g));
+  m.granos.push(arroz());
+  p.y+=g.margenY+1;
+  assert(!M.moverGranos(m,p,.5,g),'se puede esquivar cambiando de carril');
+  M.moverGranos(m,p,2,g);
+  assert.equal(m.granos.length,0);
+}
 
 // Integración del juego real sin navegador (Canvas e imágenes simuladas).
 const elementos=new Map(),direcciones=['up','down','left','right'];

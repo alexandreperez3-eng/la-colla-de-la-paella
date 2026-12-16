@@ -35,6 +35,7 @@ let sueloHasta, cieloHasta, llamadas, localesEnCuadro, bancosEnCuadro;
 let edificios, animaciones, gentDeFora, haces;
 let localesAlInicio = null, localesAlAvanzar = false, maxLlamadas = 0;
 let camaraActual = 0;
+let seVePlaza, seVeRotonda;
 const casesAlPrincipi = [];
 const mobiliario = new Map();
 const ctx = {
@@ -86,13 +87,24 @@ const ctx = {
       sueloHasta = x + w;
     }
     if (img.nombre === 'horitzo.png') {
-      assert(x <= 0 && y <= 0);
+      assert(x <= cieloHasta && y <= 0);
       cieloHasta = x + w;
     }
     if (img.nombre === locals) {
       localesEnCuadro++;
       assert.equal(y, 0, 'la fachada queda alineada con los edificios');
       edificios.push([x, x + w]);
+    }
+    if (img.nombre === 'placa-convent.png') {
+      seVePlaza = true;
+      assert.equal(y + h, 250);
+      assert(x + w >= ancho, 'la plaza cubre el fondo hasta Sales');
+      assert.equal(x, 2470 - Math.round(camaraActual * .76), 'empalme tras GO!');
+    }
+    if (img.nombre === 'rotonda.svg') {
+      seVeRotonda = true;
+      assert.equal(x + camaraActual, 2790);
+      assert.equal(y + h, alto);
     }
     if (img.nombre === 'facanes.png') {
       // Les façanes mantenen la proporció del seu atlas i reposen al
@@ -121,14 +133,16 @@ const ctx = {
     if (tipo) mobiliario.set(x + camaraActual, {tipo, ancho: w});
   }
 };
-for (let camara = 0; camara <= 1780; camara++) {
+for (let camara = 0; camara <= 3360; camara++) {
   camaraActual = camara;
+  seVePlaza = seVeRotonda = false;
   sueloHasta = cieloHasta = llamadas = localesEnCuadro = bancosEnCuadro = 0;
   edificios = [];
   animaciones = [];
   gentDeFora = [];
   haces = 0;
   mundo.Avenida.dibujar(ctx, camara, camara / 60);
+  if (camara >= 2700) assert(seVePlaza && seVeRotonda, 'calzada e isla con fondo urbano');
   assert(sueloHasta >= ancho && cieloHasta >= ancho, 'cobertura de extremo a extremo');
   for (let i = 1; i < edificios.length; i++) {
     assert(edificios[i][0] - edificios[i - 1][1] >= 60,
@@ -173,7 +187,7 @@ for (let i = 1; i < piezas.length; i++) {
   assert(piezas[i][0] - (x + pieza.ancho) >= 12,
     `espai entre ${pieza.tipo} x=${x} i ${piezas[i][1].tipo} x=${piezas[i][0]}`);
 }
-assert.equal(imagenes.length, 8, 'las ocho láminas se cargan una sola vez');
+assert.equal(imagenes.length, 9, 'las nueve láminas se cargan una sola vez');
 assert(!imagenes.some(i => i.nombre === 'paviment.png'),
   'la calle asfaltada anterior deja de utilizarse');
 const suelo = fs.readFileSync('assets/escenarios/mestre-serrano/passeig.svg', 'utf8');
@@ -188,6 +202,6 @@ assert(!avenida.includes('pintarTravessera') && !avenida.includes('fondo:'),
   'el hueco entre edificios enseña el horizonte sin dibujar una travesera');
 for (const imagen of imagenes) {
   imagen.naturalWidth = 0; // Error de red tras completar la petición.
-  mundo.Avenida.dibujar(ctx, 1780);
+  mundo.Avenida.dibujar(ctx, camaraActual);
 }
-console.log('Escenario 1.1l: paseo continuo en 1.781 cámaras, árboles altos, mobiliario separado y público animado. Blits máximos por cuadro:', maxLlamadas);
+console.log('Escenario 1.1m: paseo y plaza en 3.361 cámaras, árboles altos, mobiliario separado y público animado. Blits máximos por cuadro:', maxLlamadas);

@@ -7,19 +7,19 @@
   const encuentros=Object.freeze([
     {id:'robatori',x:640,barrera:1040,enemigos:[[990,348],[1090,405]]},
     {id:'fugida',x:1580,barrera:2010,enemigos:[[1730,334],[1810,410],[1890,369]]},
-    {id:'rotonda',barrera:3660,enemigos:[[3450,338],[3578,408]]},
+    {id:'rotonda',barrera:3660,enemigos:[[3320,326],[3445,414],[3610,365,true]]},
     {id:'rereguarda',barrera:3660,enemigos:[]}
   ]);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function crear(cfg=window.CONFIG){
     // Los Pèsols ya existen desde el inicio del tramo, como actores en el mundo.
     // Su IA despierta al entrar en la ventana visible, no al llegar el héroe a X fija.
-    const grupos=encuentros.map(encuentro=>encuentro.enemigos.map(([x,y])=>{
-      const e=Pesol.crear(cfg.pesol);
+    const grupos=encuentros.map(encuentro=>encuentro.enemigos.map(([x,y,groc])=>{
+      const e=Pesol.crear(cfg.pesol,groc);
       e.x=x;e.y=y;e.facing=-1;
       return e;
     }));
-    return {indice:0,fase:'avance',enemigos:[],grupos,turno:0,camara:0,
+    return {indice:0,fase:'avance',enemigos:[],granos:[],grupos,turno:0,camara:0,
       completados:0};
   }
   function visibles(m){
@@ -40,7 +40,8 @@
   function avanzar(m,jugador,delta,config){
     if(m.fase==='combate'){
       if(m.enemigos.length && m.enemigos.every(e=>e.hp<=0)){
-        // Tras el dúo, iniciar la emboscada al alcanzar la isleta incluso si se luchó en retirada.
+        m.granos.length=0;
+        // Tras el primer grupo, iniciar la emboscada al alcanzar la isleta incluso si se luchó en retirada.
         m.fase=encuentros[m.indice].id==='rotonda' ? 'entrada-trasera' : 'tira-li';
         m.indice++;
         m.completados++;
@@ -55,6 +56,11 @@
           e.facing=1;
           grupo.push(e);
         }
+        // El segundo tirador entra por la derecha mientras llegan los tres verdes.
+        const groc=Pesol.crear(config.pesol,true);
+        groc.x=Math.max(m.camara,jugador.x-340)+anchoVista+80;
+        groc.y=342;
+        grupo.push(groc);
         m.enemigos=grupo;
         m.turno=0;
         m.fase='combate';
@@ -82,6 +88,27 @@
     m.camara+= (objetivo-m.camara)*Math.min(1,Math.max(0,delta)*9);
     m.camara=clamp(m.camara,0,anchoMundo-anchoVista);
   }
+  // Un tirador tiene que poder verse y alcanzarse desde el límite del encuentro.
+  function puedeDisparar(m,e){
+    return e.x>=m.camara+40 && e.x<=m.camara+anchoVista-40 && e.x<=limiteX(m)+65;
+  }
+  function moverGranos(m,p,delta,g){
+    if(delta<=0)return false;
+    let golpe=false;
+    for(let i=m.granos.length-1;i>=0;i--){
+      const grano=m.granos[i],antes=grano.x;
+      const paso=Math.min(grano.restante,delta*g.velocidadGrano);
+      grano.x+=grano.sentido*paso;
+      grano.restante-=paso;
+      // Barrido del tramo para no saltarse el impacto entre fotogramas.
+      const toca=Math.abs(p.y-grano.y)<=g.margenY &&
+        p.x>=Math.min(antes,grano.x)-g.radioX && p.x<=Math.max(antes,grano.x)+g.radioX;
+      if(toca)golpe=true;
+      if(toca || grano.restante<=0 || grano.x<m.camara-20 || grano.x>m.camara+anchoVista+20)
+        m.granos.splice(i,1);
+    }
+    return golpe;
+  }
   // Los pies no se apilan y cada Pèsol sigue conservando su máquina de estados.
   function separar(enemigos,delta,config){
     const vivos=enemigos.filter(e=>e.hp>0);
@@ -99,5 +126,5 @@
     }
   }
   window.Mision=Object.freeze({crear,avanzar,separar,visibles,limiteX,
-    hayEnemigosEnPantalla,encuentros,anchoMundo});
+    hayEnemigosEnPantalla,encuentros,anchoMundo,puedeDisparar,moverGranos});
 })();

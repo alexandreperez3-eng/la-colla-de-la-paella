@@ -46,3 +46,37 @@ assert.equal(AI.pose(wounded).frame,2,'último fotograma de caída persistente')
 assert.equal(AI.recibirGolpe(wounded,1,1,20,limits,cfg),false,'no revivir al KO');
 assert.equal(wounded.hp,0);
 console.log('Pèsol: detección, persecución, aviso, golpe único, recuperación, daño y KO.');
+
+
+for(const lado of [-1,1]){
+  const groc=AI.crear(cfg,true),p={x:600,y:350};
+  groc.x=p.x+lado*280;groc.y=p.y;
+  const tick=(visible=true)=>AI.avanzar(groc,p,.02,cfg,limits,true,visible);
+  tick();tick(false);
+  assert.equal(groc.state,'CHASE','no carga desde fuera de pantalla');
+  tick();
+  assert.equal(groc.state,'PRE_ATTACK');
+  assert.equal(groc.facing,-lado);
+  const x=groc.x;
+  p.y+=60;
+  let granos=[];
+  for(let i=0;i<80;i++){
+    const r=tick();
+    assert(!r.golpeJugador,'el soplido no es una cabotada');
+    if(r.grano){
+      assert((i+1)*.02>=cfg.groc.preparacion);
+      granos.push(r.grano);
+    }
+  }
+  assert.equal(granos.length,1);
+  assert.equal(granos[0].sentido,-lado);
+  assert.equal(granos[0].x,x-lado*cfg.groc.bocaX);
+  assert.equal(granos[0].y,350,'no persigue al jugador al esquivar');
+  assert.equal(groc.x,x,'sin embestida');
+  assert.equal(groc.state,'RECOVER');
+  AI.cambiar(groc,'PRE_ATTACK');
+  AI.recibirGolpe(groc,1,1,12,limits,cfg);
+  for(let i=0;i<38;i++)assert(!tick().grano,'un golpe interrumpe el disparo');
+  AI.recibirGolpe(groc,1,1,12,limits,cfg);
+  for(let i=0;i<100;i++)assert(!tick().grano,'KO no dispara');
+}
