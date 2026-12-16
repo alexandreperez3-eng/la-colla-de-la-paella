@@ -61,6 +61,9 @@
     walkAlternadoImage.naturalWidth === 1248 && walkAlternadoImage.naturalHeight === 160;
   // Cinco filas: guardia (4), carrera (6), cabotada (4), daño (2), KO (3).
   const pesolImage=new Image();
+  // La vista previa puede redirigir el PNG a otro dominio. Conservamos
+  // acceso a la paleta al pedirlo sin credenciales y con permiso CORS.
+  if(/^https?:$/.test(window.location?.protocol))pesolImage.crossOrigin='anonymous';
   pesolImage.src='assets/pesol_cabut_atlas_04c.png?v=04c';
   const pesolReady=()=>pesolImage.complete &&
     pesolImage.naturalWidth===768 && pesolImage.naturalHeight===560;
